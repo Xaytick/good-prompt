@@ -1,6 +1,22 @@
-# GoodPrompt — Antigravity 提示词优化插件
+<div align="center">
+  <img src="assets/logo.svg" width="72" height="72" alt="GoodPrompt Logo" />
+  <h1>GoodPrompt</h1>
+  <p><strong>Antigravity 聊天输入框提示词优化插件</strong></p>
+  <p>一键调用内置 Gemini 4 Hydrogen（消耗 Antigravity 额度）就地改写草稿</p>
+  <p><strong>简体中文</strong> | <a href="README_EN.md">English</a></p>
+</div>
 
-在 Antigravity 聊天输入框中添加「优化提示词」星芒按钮，一键调用内置 **Gemini 4 Hydrogen** 模型（消耗你的 Antigravity 额度）就地改写草稿，让提示词更清晰、可执行。
+---
+
+在 Antigravity 聊天输入框中添加「优化提示词」星芒按钮，点击按钮或按下快捷键即可调用内置 **Gemini 4 Hydrogen** 模型（直接使用你的 Antigravity 额度，无需额外 API Key）在输入框中原地改写草稿，让提示词更清晰、具体、可执行。
+
+## 核心特性
+
+- **原生原地改写**：直接嵌入 Antigravity 聊天输入框，不跳转外部页面，保持原有工作流。
+- **使用 Antigravity 额度**：通过本地 Language Server 调用内置 `Gemini 4 Hydrogen`，无需配置第三方 Key。
+- **保留关键结构**：自动保留开头斜杠命令（如 `/goal`、`/plan`）、正文代码块、文件路径与技术标识符。
+- **安全可撤销**：支持中途点击取消、请求期间草稿变动提醒、`@` 引用转纯文本前二次确认，以及「恢复原文」浮窗与原生 `⌘Z` / `Ctrl+Z` 撤销。
+- **零外部依赖**：仅使用 Node.js 22+ 原生 API，轻量无侵入，不修改客户端安装文件。
 
 ## 工作原理
 
@@ -21,21 +37,25 @@ ui/inject.js ──(CDP Runtime.addBinding)──▶ sidecars/host/main.mjs
 ```
 
 - 每次点击都会发起一次 `GetModelResponse` 模型请求，计入你的 Antigravity 额度消耗。
-- 仅使用 Node.js 22+ 原生 API，无第三方 npm 依赖。
+- 仅使用 Node.js 22+ 原生 `fetch` / `WebSocket`，无需 `npm install`。
 
 ## 前置条件
 
-Antigravity 需要开启本地调试端口（`DevToolsActivePort`）：
-
-- 如果你已安装 **Agy Powertools**，它会自动以带调试端口的方式启动 Antigravity，无需额外操作。
-- 否则可在 macOS 终端手动启动：
-  ```bash
-  open -a Antigravity --args --remote-debugging-port=0
-  ```
+1. 已安装并启动过 **Antigravity**，且本机具备 **Node.js ≥ 22**。
+2. Antigravity 已开启本地调试端口（`DevToolsActivePort`）：
+   - 如果你已安装 **Agy Powertools**，它会自动以带调试端口的方式启动 Antigravity，无需额外操作。
+   - 否则可在 macOS 终端手动启动：
+     ```bash
+     open -a Antigravity --args --remote-debugging-port=0
+     ```
 
 ## 安装与卸载
 
 ```bash
+# 克隆仓库
+git clone https://github.com/Xaytick/good-prompt.git
+cd good-prompt
+
 # 安装到 ~/.gemini/config/plugins/goodprompt
 npm run install:local
 
@@ -53,7 +73,7 @@ npm run uninstall:local
 
 ## 配置说明
 
-配置文件路径：`~/.gemini/antigravity/plugin_data/goodprompt/settings.json`（可选，不存在时使用默认值）：
+配置文件路径：`~/.gemini/antigravity/plugin_data/goodprompt/settings.json`（可选，不存在时使用默认值，修改后自动热生效）：
 
 ```json
 {
@@ -77,14 +97,30 @@ npm run uninstall:local
 | `extraInstructions` | `""` | 追加到系统提示词末尾的个人偏好指令 |
 | `maxInputChars` | `20000` | 允许改写的最大字符数 |
 
-## 故障排查
+## 开发与故障排查
+
+```bash
+# 运行单元测试
+npm test
+
+# 语法检查
+npm run check
+
+# 探测本地 Language Server 与 Hydrogen 模型可用性
+npm run probe
+
+# 只读检测聊天输入框 UI 注入状态
+node scripts/check-ui.mjs
+```
 
 - 运行状态：`~/.gemini/antigravity/plugin_data/goodprompt/status.json`
 - 运行日志：`~/.gemini/antigravity/plugin_data/goodprompt/host.log`
-- 手动探测 LS 与模型：`npm run probe`
-- 只读检测 UI 注入状态：`node scripts/check-ui.mjs`
 
 ## 局限说明
 
 - 依赖 Antigravity 本地 Language Server 内部 RPC（`GetModelResponse`）与 CDP DOM 注入，客户端大版本升级后可能需要适配。
 - 输入框中包含 `@` 文件/上下文引用时，改写前会弹出确认提示，确认后 `@` 引用将转为纯文本。
+
+## License
+
+[MIT](LICENSE)
