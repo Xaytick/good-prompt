@@ -1,0 +1,16 @@
+{
+  "name": "goodprompt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check ui/inject.js && node --check sidecars/host/main.mjs",
+    "install:local": "node scripts/install.mjs",
+    "uninstall:local": "node scripts/uninstall.mjs",
+    "probe": "node scripts/probe.mjs"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "goodprompt",
+  "displayName": "GoodPrompt 提示词优化",
+  "version": "0.1.0",
+  "description": "在 Antigravity 聊天输入框加入「优化提示词」按钮，一键用 Gemini 4 Hydrogen（消耗 Antigravity 额度）就地改写草稿。",
+  "logo": "assets/logo.svg",
+  "author": "william"
+}
